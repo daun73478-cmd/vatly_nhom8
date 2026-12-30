@@ -30,7 +30,7 @@ canvas{width:100%;display:block;border-radius:14px;background:#7fbf7a;margin:10p
 </head>
 <body>
 <main>
-<h1>👹 Yêu quái xâm nhập lớp học</h1>
+<h1>🐕 Yêu quái xâm nhập lớp học</h1>
 <section id="setup">
 <p>Nhập tên cả lớp, mỗi dòng một bạn. Ai bị yêu quái bắt phải trả lời câu hỏi. Súng đồ chơi không làm yêu quái mất máu.</p>
 <textarea id="names" aria-label="Danh sách tên" placeholder="An&#10;Bình&#10;Chi"></textarea>
@@ -81,7 +81,7 @@ $('go').onclick=()=>{
  busy=true;$('go').disabled=true;
  target=left[Math.random()*left.length|0];
  const side=Math.random()<.5;
- M={x:side?-30:830,y:rnd(50,450),speed:1.8};
+ M={x:side?-30:830,y:rnd(50,450),speed:3.2,fake:mix(S.filter(s=>s!==target&&!s.caged)).slice(0,4)};
  $('msg').textContent='Yêu quái xâm nhập! Cả lớp bắn trả, nhưng yêu quái không hề hấn gì!';
 };
 function ask(){
@@ -121,6 +121,28 @@ function person(s,i){
  box(d>0?x+11:x-25,y-7,14,6,'#ff7a1a');box(d>0?x+13:x-17,y-2,4,6,'#ff7a1a');
  box(d>0?x+25:x-29,y-6,4,4,'#2bb3e6');
 }
+function dog(x,y){
+ const t=Date.now(),a=M.fake[0]||target;
+ c.save();c.translate(x,y+Math.sin(t/60)*3);if(a.x<x)c.scale(-1,1);
+ const tri=(m,...p)=>{c.fillStyle=m;c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.fill()};
+ const k='#2a2024';
+ tri(k,-30,-6,-52,-26,-24,4);
+ for(const [lx,f] of [[-27,0],[-15,3],[6,3],[18,0]])box(lx,10,9,18+Math.sin(t/70+f)*4,k);
+ box(-32,-12,58,28,k);
+ for(let i=-28;i<8;i+=9)tri(k,i,-11,i+4,-24,i+10,-11);
+ dot(28,-14,19,k);
+ tri(k,14,-24,16,-48,30,-30);tri(k,30,-30,44,-46,44,-22);
+ box(34,-18,26,11,k);box(32,2,24,7,k);
+ box(36,-7,20,9,'#8c1020');
+ for(let i=38;i<56;i+=6){tri('#fff',i,-7,i+3,0,i+6,-7);tri('#fff',i,2,i+3,-3,i+6,2)}
+ dot(58,-14,4,'#000');
+ dot(33,-21,5,'#ff2a1a');dot(34,-21,2,'#ffe14a');
+ tri('#000',24,-32,42,-24,41,-21,23,-27);
+ box(10,-18,7,32,'#c2362b');
+ for(let i=-14;i<12;i+=9)tri('#ddd',10,i,2,i+3,10,i+6);
+ c.restore();
+ label('GÂU!',x,y-62);
+}
 function label(t,x,y){c.font='800 15px "Baloo 2",sans-serif';c.lineWidth=4;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle='#1d2b3a';c.fillText(t,x,y)}
 function loop(){
  requestAnimationFrame(loop);if(!S.length)return;
@@ -132,7 +154,7 @@ function loop(){
   if(s.caged){const i=cage++,x=45+(i%10)*78,y=470-Math.floor(i/10)*50;emoji('💀',x,y-12,24);label(s.name,x,y+12);continue}
   if($('modal').hidden){
    s.x+=s.vx;s.y+=s.vy;
-   if(M){const dx=s.x-M.x,dy=s.y-M.y,d=Math.hypot(dx,dy)||1;if(d<170){const f=s===target?.9:1.6;s.x+=dx/d*f;s.y+=dy/d*f}}
+   if(M){const dx=s.x-M.x,dy=s.y-M.y,d=Math.hypot(dx,dy)||1;if(d<170){const f=1.2;s.x+=dx/d*f;s.y+=dy/d*f}}
    if(s.x<30||s.x>770)s.vx*=-1;if(s.y<30||s.y>440)s.vy*=-1;
    s.x=Math.max(30,Math.min(770,s.x));s.y=Math.max(30,Math.min(440,s.y));
    if(chasing&&s!==target&&Math.random()<.02)shots.push({x:s.x+(M.x<s.x?-28:28),y:s.y-4,life:90});
@@ -142,11 +164,11 @@ function loop(){
  if(!M){shots=[];return}
  shots=shots.filter(p=>{const dx=M.x-p.x,dy=M.y-p.y,d=Math.hypot(dx,dy);p.x+=dx/d*7;p.y+=dy/d*7;dot(p.x,p.y,4,'#000');if(d<=30){label('0',M.x+rnd(-18,18),M.y-38);return false}return --p.life>0});
  if(chasing){
-  const dx=target.x-M.x,dy=target.y-M.y,d=Math.hypot(dx,dy);
+  const aim=M.fake[0]||target,dx=aim.x-M.x,dy=aim.y-M.y,d=Math.hypot(dx,dy)||1;
   M.speed+=.008;M.x+=dx/d*M.speed;M.y+=dy/d*M.speed;
-  if(d<28){ask()}
+  if(M.fake.length){if(d<70)M.fake.shift()}else if(d<28){ask()}
  }
- emoji('👹',M.x,M.y,58);
+ dog(M.x,M.y);
 }
 loop();
 </script>
